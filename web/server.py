@@ -501,6 +501,10 @@ def set_password_interactive():
                               "n": 2 ** 14, "r": 8, "p": 1})
     # A new password logs out every phone/browser that was signed in.
     write_private(SESSIONS_FILE, {})
+    if os.geteuid() == 0:  # run as root: the page (user vb) must still read them
+        st = os.stat(DATA_DIR)
+        for f in (AUTH_FILE, SESSIONS_FILE):
+            os.chown(f, st.st_uid, st.st_gid)
     print(f"Saved. Log in on the page as '{user}'.")
 
 
