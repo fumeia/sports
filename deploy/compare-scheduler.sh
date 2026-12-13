@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # deploy/compare-scheduler.sh — READ-ONLY. Shows how the server's
 # asvz_scheduler.py differs from the "Server version" release, the timer
-# units that run it (passwords masked), memory use, and how the
-# torrent/media tools are installed. Downloads the release into a temp
+# units that run it (passwords masked) and memory use. Also diffs
+# asvz_bot.py and slot_watcher.py. Downloads the release into a temp
 # folder; changes nothing else.
 #   bash /opt/vb/deploy/compare-scheduler.sh [/root/asvz-bot/src]
 set -u
@@ -41,9 +41,5 @@ grep -nE 'add_parser\(|add_argument\(' "$BOT_DIR/asvz_scheduler.py" | head -40
 h "Memory"
 free -h
 
-h "Torrent / media tools (status only)"
-systemctl list-units --all --no-pager --plain 2>/dev/null | grep -iE 'qbit|jackett|prowlarr|lidarr|sonarr|radarr|transmission' || echo "no systemd units"
-docker ps --format '{{.Names}}  {{.Image}}  {{.Ports}}' 2>/dev/null | head -20
-ps -eo user,pid,rss,args --sort=-rss | grep -iE 'qbit|jackett|prowlarr|lidarr|transmission' | grep -v grep | awk '{printf "%s pid %s  %d MB  %s\n",$1,$2,$3/1024,$4}'
 echo
 echo "Done. Nothing was changed. Paste everything above into the chat."
