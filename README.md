@@ -11,6 +11,9 @@ phone only sends commands and shows status.
     number) / full, waiting for a spot / missed / failed, plus starred courses
     you're not signed up for, shown faded. Tap one to sign up, skip, switch
     every week or "wait if full" on or off, star or unstar it.
+  - A past result (signed up, missed, failed) can be removed from the week
+    view and the calendar subscription: tap it → *Remove from calendar*
+    (nothing changes on ASVZ).
   - Below the timeline: your courses, each with *Weekly* and *Wait if full*
     switches (*Wait if full* changes the dates already queued too).
 - **Find**: ASVZ's lesson search (the desktop app's Discover), with ★ for

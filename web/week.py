@@ -192,6 +192,17 @@ def watcher_outcome(text):
     return None, None
 
 
+def hide_result(lesson_id):
+    """Takes a past result out of the week view and the calendar feed.
+    A new result for the same lesson (record()) shows it again."""
+    def go(h):
+        e = h["lessons"].get(str(lesson_id))
+        if e:
+            e["hidden"] = True
+        return bool(e)
+    return HISTORY.update(go)
+
+
 def record(event):
     """Stores the result for its lesson; returns True if it's new."""
     lid = event.get("lesson_id")
@@ -449,7 +460,7 @@ def build_week(jobs, watchers, plan_entries, starred_lessons, offer_key, alive,
             watcher_id=int(jid), title=h.get("title"), location=h.get("location"),
             offer_key=h.get("offer_key"), url=h.get("lesson_url"))
     for lid, h in hist.items():
-        if lid in have:
+        if lid in have or h.get("hidden"):   # hidden: removed from the calendar by you
             continue
         kind = {"signed": "signed", "watch_ok": "signed", "missed": "missed", "error": "failed",
                 "nospot": "missed",
@@ -458,7 +469,8 @@ def build_week(jobs, watchers, plan_entries, starred_lessons, offer_key, alive,
             kind = "missed" if (aware(h.get("lesson_start")) or now) < now else "watching"
         add(lid, aware(h.get("lesson_start")), aware(h.get("lesson_end")), kind,
             title=h.get("title"), location=h.get("location"), place=h.get("place"),
-            offer_key=h.get("offer_key"), url=h.get("lesson_url"), error=h.get("error"))
+            offer_key=h.get("offer_key"), url=h.get("lesson_url"), error=h.get("error"),
+            from_history=True)
     # weekly courses: dates not queued yet (queued_ids also holds skipped
     # dates and ones that already ran, which mustn't show up as planned)
     paused_weeks = PAUSES.load()["weeks"]

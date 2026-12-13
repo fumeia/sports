@@ -1110,6 +1110,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         return {"queued": n, "message": f"{n} new date(s) queued" if n else
                 f"Up to date — dates are queued about {QUEUE_DAYS} days ahead"}
 
+    def api_post_history_hide(self, b):
+        """Remove a sign-up result (signed up, missed, failed) from the
+        calendar. Only vb's record; nothing changes on ASVZ."""
+        lid = str(b.get("lesson_id", ""))
+        if not lid.isdigit() or not week.hide_result(lid):
+            raise ApiError(404, "That entry isn't in the calendar anymore")
+        return {"message": "Removed from the calendar"}
+
     def api_post_jobs_remove(self, b):
         try:
             job_id = int(b.get("id"))

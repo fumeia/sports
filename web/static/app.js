@@ -379,6 +379,7 @@ function weekDays(idx) {
 
 function renderWeek() {
   const w = state.week;
+  if (!w) return;   // arrows tapped before the week has loaded
   renderNextUp();
   renderHealth(w.health);
   const pend = $("#pending");
@@ -524,6 +525,14 @@ function openSheet(it) {
     actions.append(el("button", { class: "btn danger wide", onclick: (ev) => busy(ev.currentTarget, async () => {
       try { const r = await api("watchers/stop", { id: it.watcher_id }); toast(r.message); await after(); } catch (e) { toast(e.message); }
     }) }, "Stop watching"));
+  }
+  if (it.from_history) {
+    actions.append(el("button", { class: "btn danger wide", onclick: (ev) => busy(ev.currentTarget, async () => {
+      if (!await confirmDialog("Remove from calendar?", `${it.title || "Lesson " + it.lesson_id}\n${shortDate(it.start)}\n`
+        + "Only removes it here and in the calendar subscription. Nothing changes on ASVZ.", "Remove")) return;
+      try { const r = await api("history/hide", { lesson_id: it.lesson_id }); toast(r.message); await after(); }
+      catch (e) { toast(e.message); }
+    }) }, "Remove from calendar"));
   }
   if (it.offer_key) {
     const starred = !!state.favs.offers[it.offer_key];
