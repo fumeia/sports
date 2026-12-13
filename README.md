@@ -11,6 +11,9 @@ phone only sends commands and shows status.
     number) / full, waiting for a spot / missed / failed, plus starred courses
     you're not signed up for, shown faded. Tap one to sign up, skip, switch
     every week or "wait if full" on or off, star or unstar it.
+  - A past result (signed up, missed, failed) can be removed from the week
+    view and the calendar subscription: tap it → *Remove from calendar*
+    (nothing changes on ASVZ).
   - Below the timeline: your courses, each with *Weekly* and *Wait if full*
     switches (*Wait if full* changes the dates already queued too).
 - **Find**: ASVZ's lesson search (the desktop app's Discover), with ★ for
@@ -99,17 +102,6 @@ overwritten. So:
 
 (Using the text menu while the timer runs has the same overwrite risk as
 before; nothing new there.)
-
-### "If full, wait for a spot"
-
-The bot's free-spot watcher starts 17 minutes before enrollment opens and
-only tells "Ausgebucht" from anything else: before the opening it keeps
-trying to click, and once you're signed up the same button means
-"Einschreibung entfernen", so a click signs you out again. So vb gives such
-a date a normal sign-up job for the opening. Only if the bot's log then says
-it was full (or missed) does vb add the watch job, which starts at once.
-Signed up: no watcher. This also applies to watch jobs added in the text
-menu, if their enrollment hasn't opened yet. The scheduler isn't changed.
 
 ## What's in this repo
 
