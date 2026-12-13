@@ -14,7 +14,7 @@ reachable only through Caddy (HTTPS). Changes arrive within seconds.
 
 ## Install (server)
 
-1. At Spaceship add an A record: `sync` → your server's IP (or the
+1. At your domain provider add an A record: `sync` → your server's IP (or the
    subdomain you want).
 2. Set up the sync service (asks the subdomain and domain, then `yes`):
    ```
@@ -59,5 +59,5 @@ reachable only through Caddy (HTTPS). Changes arrive within seconds.
 5. End-to-end encryption is optional (the server is yours). If you switch
    it on, every device needs the same passphrase.
 
-Your browser Obsidian at `blog.<domain>` can be one of your devices: install
+Your browser Obsidian (if you run one) can be one of your devices: install
 the plugin there too, with your own login.

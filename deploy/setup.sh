@@ -149,7 +149,7 @@ fi
 
 # ---------------------------------------------------------------- questions
 if [ -z "$DOMAIN" ]; then
-  read -rp "Your domain at Spaceship (e.g. example.com; the page goes to vb.<domain>): " base
+  read -rp "Your domain (e.g. example.com; the page goes to vb.<domain>): " base
   base="${base#https://}"; base="${base%%/*}"; base="${base#vb.}"
   [[ "$base" =~ ^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]] || die "That doesn't look like a domain: $base"
   DOMAIN="vb.$base"
@@ -294,9 +294,9 @@ ip="$(getent ahostsv4 "$DOMAIN" 2>/dev/null | awk 'NR==1{print $1}' || true)"
 mine="$(hostname -I 2>/dev/null || true)"
 echo
 if [ -z "$ip" ]; then
-  warn "$DOMAIN doesn't resolve yet. At Spaceship add an A record: host 'vb' -> this server's IP. Caddy gets the certificate once it resolves."
+  warn "$DOMAIN doesn't resolve yet. At your domain provider add an A record: host 'vb' -> this server's IP. Caddy gets the certificate once it resolves."
 elif [[ " $mine " != *" $ip "* ]]; then
-  warn "$DOMAIN points to $ip, which isn't this server ($mine). Fix the A record at Spaceship."
+  warn "$DOMAIN points to $ip, which isn't this server ($mine). Fix the A record at your domain provider."
 else
   ok "$DOMAIN points to this server"
 fi

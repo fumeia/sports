@@ -128,7 +128,7 @@ before; nothing new there.)
 Check each command's prompt: **Termux** means your phone, **server** means
 `root@…`. Run them one at a time.
 
-**1. DNS (Spaceship website, in the phone browser).** Add an A record: host
+**1. DNS (your domain provider's website, in the phone browser).** Add an A record: host
 `vb`, value = your server's IP.
 
 **2. Termux:** log in to the server as usual (`ssh root@…`).

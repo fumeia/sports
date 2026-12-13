@@ -37,7 +37,7 @@ else
   SITE="$sub.$dom"
   [[ "$SITE" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] || die "That doesn't look like a domain: $SITE"
   echo
-  echo "  Sync service: https://$SITE  (add an A record at Spaceship: $sub -> this server's IP)"
+  echo "  Sync service: https://$SITE  (add an A record at your domain provider: $sub -> this server's IP)"
   echo "  Files: $DIR, /etc/caddy/livesync.caddy, livesync-backup.timer"
   read -rp "Go ahead? Type yes: " a
   [ "$a" = yes ] || die "Stopped, nothing changed."

@@ -13,8 +13,8 @@ ss -ltnpH 2>/dev/null | awk '$4 ~ /^(0\.0\.0\.0|\*|\[::\]):/ {print}' \
 h "Firewall on the server (ufw / nftables)"
 command -v ufw >/dev/null && ufw status verbose 2>&1 | head -20 || echo "  ufw not installed"
 nft list ruleset 2>/dev/null | grep -cE 'chain|rule' | sed 's/^/  nftables lines: /'
-echo "  (Note: ports published by Docker bypass ufw. A Hetzner Cloud Firewall, if you set one"
-echo "   up in the Hetzner console, isn't visible from here.)"
+echo "  (Note: ports published by Docker bypass ufw. A firewall at your hosting provider, if you set one"
+echo "   up there, isn't visible from here.)"
 
 h "Docker containers and their published ports"
 docker ps --format '  {{.Names}}\t{{.Image}}\t{{.Ports}}' 2>/dev/null
