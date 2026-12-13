@@ -132,12 +132,16 @@ RX = {
     "missed": re.compile(r"Job #(\d+) missed the window"),
     "watch": re.compile(r"Handing job #(\d+) off to a detached watcher"),
     "spawnfail": re.compile(r"Failed to spawn watcher for job\s*#(\d+)"),
+    # the bot's enroll() logs these and returns normally either way, so the
+    # scheduler says "finished successfully" also when it couldn't sign you up
+    "nobutton": re.compile(r"Enrollment failed: no active button"),
+    "success": re.compile(r"Enrollment SUCCESS|Successfully enrolled|Enrollment detected"),
 }
 
 
 def events_from_run(run, jobs_seen):
     """[{type, job_id, lesson_id?, place?, error?}] for one scheduler run."""
-    events, cur, lesson_of, place_of = [], None, {}, {}
+    events, cur, lesson_of, place_of, nobutton, success = [], None, {}, {}, set(), set()
     for line in run["lines"]:
         msg = line["msg"]
         if m := RX["start"].search(msg):
@@ -147,17 +151,25 @@ def events_from_run(run, jobs_seen):
             lesson_of[cur] = m.group(2)
         if (m := RX["place"].search(msg)) and cur:
             place_of[cur] = m.group(1).strip(".,")
+        if cur and RX["nobutton"].search(msg):
+            nobutton.add(cur)
+        if cur and RX["success"].search(msg):
+            success.add(cur)
         for kind in ("ok", "fail", "missed", "watch", "spawnfail"):
             if m := RX[kind].search(msg):
                 jid = m.group(1)
                 job = jobs_seen.get(jid, {})
+                typ = {"ok": "signed", "fail": "failed", "missed": "missed",
+                       "watch": "watching", "spawnfail": "error"}[kind]
+                error = m.group(2)[:200] if kind == "fail" else None
+                if typ == "signed" and jid in nobutton and jid not in success:
+                    typ, error = "nospot", "the sign-up button never became active (full?)"
                 events.append({
-                    "type": {"ok": "signed", "fail": "failed", "missed": "missed",
-                             "watch": "watching", "spawnfail": "error"}[kind],
+                    "type": typ,
                     "job_id": jid, "t": line["t"],
                     "lesson_id": str(lesson_of.get(jid) or job.get("lesson_id") or ""),
                     "place": place_of.get(jid),
-                    "error": m.group(2)[:200] if kind == "fail" else None,
+                    "error": error,
                     "job": job,
                 })
     return events
@@ -220,6 +232,7 @@ EVENT_TEXT = {  # type -> (title, tags, priority)
     "watching": ("Full - watching for a free spot", "eyes", 3),
     "watch_gave_up": ("No spot freed up", "x", 3),
     "missed": ("Missed a sign-up", "warning", 4),
+    "nospot": ("Not signed up", "x", 4),
     "failed": ("Sign-up attempt failed (will retry)", "warning", 3),
     "error": ("Bot error", "rotating_light", 4),
     "health_bad": ("The bot isn't running", "rotating_light", 5),
@@ -439,6 +452,7 @@ def build_week(jobs, watchers, plan_entries, starred_lessons, offer_key, alive,
         if lid in have:
             continue
         kind = {"signed": "signed", "watch_ok": "signed", "missed": "missed", "error": "failed",
+                "nospot": "missed",
                 "watch_gave_up": "missed", "failed": "failed", "watching": "missed"}.get(h["status"])
         if h["status"] == "watching":  # watcher not alive anymore and no success seen
             kind = "missed" if (aware(h.get("lesson_start")) or now) < now else "watching"
