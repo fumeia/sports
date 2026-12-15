@@ -464,6 +464,7 @@ function openSheet(it) {
   const body = $("#sheet-body");
   let status = label;
   if (it.kind === "queued" && it.enroll_start) status = `Enrollment opens ${shortDate(it.enroll_start)} (in ${countdown(it.enroll_start)})`;
+  if (it.kind === "queued" && it.watch_after) status += ". If it's full then, the bot waits for a free spot";
   if (it.kind === "planned") status = "Every week — the bot queues this date about a week before"
     + (it.enroll_start ? `; enrollment opens ${shortDate(it.enroll_start)}` : "");
   if (it.kind === "signed" && it.place) status = `Signed up · place ${it.place}`;
@@ -480,8 +481,7 @@ function openSheet(it) {
   const after = async () => { closeSheet(); await loadWeek(); };
 
   if (it.kind === "starred" && it.bookable !== false) {
-    const watch = el("input", { type: "checkbox", class: "switch", checked: true });
-    watch.checked = true;
+    const watch = el("input", { type: "checkbox", class: "switch" });
     actions.append(el("label", { class: "opt" }, "If full, wait for a spot", watch),
       el("button", { class: "btn primary wide", onclick: (ev) => busy(ev.currentTarget, async () => {
         try { const r = await api("signup_lesson", { sport: it.sport_id, key: it.offer_key, lesson_id: it.lesson_id, watch: watch.checked });

@@ -65,13 +65,16 @@ class Store:
 
 
 def setup(data_dir):
-    global FAVS, HISTORY, NOTIFY, MONITOR, PAUSES, CALENDAR
+    global FAVS, HISTORY, NOTIFY, MONITOR, PAUSES, CALENDAR, WATCH_AFTER
     FAVS = Store(os.path.join(data_dir, "favorites.json"), {"sports": {}, "offers": {}})
     HISTORY = Store(os.path.join(data_dir, "history.json"), {"lessons": {}})
     NOTIFY = Store(os.path.join(data_dir, "notify.json"), {})
     MONITOR = Store(os.path.join(data_dir, "monitor.json"), {})
     PAUSES = Store(os.path.join(data_dir, "pauses.json"), {"weeks": {}})
     CALENDAR = Store(os.path.join(data_dir, "calendar.json"), {})
+    # "If full, wait for a spot" dates that first race the opening as a
+    # normal sign-up; lesson id -> {"job", "seen"} (see server.py)
+    WATCH_AFTER = Store(os.path.join(data_dir, "watch_after.json"), {"lessons": {}})
 
 
 # ----------------------------------------------------------------------
@@ -438,6 +441,7 @@ def build_week(jobs, watchers, plan_entries, starred_lessons, offer_key, alive,
             "url": kw.get("url") or f"https://schalter.asvz.ch/tn/lessons/{lid}", **kw})
 
     watching = {str(w.get("lesson_id")): (jid, w) for jid, w in watchers.items() if alive(w.get("pid"))}
+    watch_after = WATCH_AFTER.load()["lessons"]
     for j in jobs:
         lid = str(j.get("lesson_id"))
         h = hist.get(lid, {})
@@ -451,7 +455,8 @@ def build_week(jobs, watchers, plan_entries, starred_lessons, offer_key, alive,
             niveau=j.get("niveau"), offer_key=j.get("offer_key"), url=j.get("lesson_url"),
             enroll_start=aware(j.get("enrollment_start")).isoformat()
             if aware(j.get("enrollment_start")) else None,
-            watch=bool(j.get("watch_free_slot")), error=h.get("error"))
+            watch=bool(j.get("watch_free_slot")) or lid in watch_after,
+            watch_after=lid in watch_after, error=h.get("error"))
     for lid, (jid, w) in watching.items():
         if lid in have:
             continue
